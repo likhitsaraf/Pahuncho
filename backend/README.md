@@ -11,7 +11,7 @@ New backend foundation: **Python + FastAPI + Neon PostgreSQL**, intended for dep
    ```bash
    cd backend
    python -m venv .venv
-   # Windows: .venv\Scripts\activate
+   # Windows: .venv\\Scripts\\activate
    # macOS/Linux: source .venv/bin/activate
    pip install -r requirements.txt
    ```
@@ -45,5 +45,29 @@ New backend foundation: **Python + FastAPI + Neon PostgreSQL**, intended for dep
 - Peak-hour/evening/demand-based pricing is explicitly out of scope until separately approved.
 - Private and shared E-rickshaw modes are both in scope.
 - Car and bike remain disabled/future categories until enabled by an administrator.
+
+## Current implementation status
+
+- [x] FastAPI application and health/readiness endpoints.
+- [x] Async SQLAlchemy database connection configuration.
+- [x] Initial PostgreSQL schema as a version-controlled SQL migration file (not applied to Neon).
+- [x] Basic health endpoint tests and GitHub Actions workflow.
+- [ ] Authentication, OTP delivery, refresh sessions, and profile APIs.
+- [ ] Vehicle catalog, service-area checks, fare estimates, and ride booking.
+- [ ] Driver registration, document uploads, KYC review, availability, and ride lifecycle.
+- [ ] Subscription checkout/verification and online ride payment webhooks.
+- [ ] Real-time ride and driver-location WebSocket channels.
+- [ ] Admin APIs, promotions, receipts, support, and reporting.
+
+## Frontend contract audit notes
+
+The frontend contract currently defines the route shapes in `docs/API_CONTRACTS.md` and `frontend/src/services/live.ts`. Implementation must match these contracts or update the frontend deliberately in the same reviewed change.
+
+- The frontend `Earnings` type and screen still contain percentage-commission fields from an older model. The backend's new earnings model must return zero commission for compatibility or the UI must be revised to show the ₹165 subscription model; no commission will be charged.
+- The current fare screen describes the fare as an estimate and says the final fare is confirmed after the trip. The approved product requirement is to show and lock the final applicable fare before booking confirmation; update this screen when the fare API is implemented.
+- The frontend tree contains `frontend/app/driver/docoments.tsx`, while `frontend/app/driver/profile.tsx` imports `./documents`. This is a pre-existing route/module filename mismatch and should be corrected in a separate frontend change.
+- The frontend API contract document still mentions Railway in its introductory text. Render is the selected hosting platform.
+
+## External integrations not configured
 
 Payment gateway, SMS OTP provider, maps provider, and production secrets are not configured yet. Do not simulate successful money collection or OTP delivery in production.
