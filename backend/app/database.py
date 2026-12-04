@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from .config import settings
@@ -20,6 +21,6 @@ SessionLocal = (
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     if SessionLocal is None:
-        raise RuntimeError("DATABASE_URL is not configured")
+        raise HTTPException(status_code=503, detail="Database is not configured")
     async with SessionLocal() as session:
         yield session
