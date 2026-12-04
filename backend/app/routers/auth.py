@@ -96,6 +96,8 @@ async def _save_session(db: AsyncSession, user_id: str, refresh: str) -> None:
 
 @router.post("/otp/request")
 async def request_otp(payload: OtpRequest, db: AsyncSession = Depends(get_db)):
+    if settings.otp_provider != "console" or settings.app_env == "production":
+        raise HTTPException(status_code=503, detail="SMS OTP delivery is not configured yet")
     recent = await db.execute(
         text("SELECT created_at FROM otp_challenges WHERE phone_e164 = :phone AND role = :role ORDER BY created_at DESC LIMIT 1"),
         {"phone": payload.phone, "role": payload.role},
