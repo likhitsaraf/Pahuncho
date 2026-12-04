@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .database import engine
+from .routers.catalog import router as catalog_router
 
 
 @asynccontextmanager
@@ -53,3 +54,6 @@ async def readiness() -> dict[str, str]:
 @app.get(f"{settings.api_v1_prefix}/health", tags=["system"])
 async def api_health() -> dict[str, str]:
     return {"app": "Pahuncho", "api": "v1", "status": "ok"}
+
+
+app.include_router(catalog_router, prefix=settings.api_v1_prefix)
