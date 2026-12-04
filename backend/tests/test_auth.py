@@ -1,13 +1,16 @@
-from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app import main
 from app.database import get_db
 
 
+async def override_get_db():
+    yield AsyncMock()
+
+
+main.app.dependency_overrides[get_db] = override_get_db
 client = TestClient(main.app)
 
 
@@ -28,10 +31,10 @@ def test_otp_request_rejects_invalid_role():
 
 
 def test_registration_requires_authentication():
-    response = client.post("/v1/auth/me/register", json={"name": "Test User"})
+    response = client.post("/v1/me/register", json={"name": "Test User"})
     assert response.status_code == 401
 
 
 def test_me_requires_authentication():
-    response = client.get("/v1/auth/me")
+    response = client.get("/v1/me")
     assert response.status_code == 401
