@@ -1,7 +1,7 @@
-// Native map (Apple Maps on iOS, Google Maps on Android) with pickup / drop / driver markers.
+// Native map (Google Maps on Android; Google Maps on iOS when its platform key is configured).
 import React, { useEffect, useRef } from "react";
-import { Text, View } from "react-native";
-import MapView, { Marker, Polyline } from "react-native-maps";
+import { Platform, Text, View } from "react-native";
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 import { colors, radius } from "../theme";
 import { Icon } from "../ui";
 import type { LatLng } from "../types";
@@ -21,6 +21,7 @@ export type RideMapProps = {
 
 const BANKURA = { latitude: 23.2324, longitude: 87.0716 };
 const ll = (p: LatLng) => ({ latitude: p.lat, longitude: p.lng });
+const googleProvider = Platform.OS === "android" || (Platform.OS === "ios" && config.googleMapsIosEnabled);
 
 export default function RideMap({ height = 200, pickup, drop, driver, user, route, testID, rounded = true, onPickPoint }: RideMapProps) {
   const ref = useRef<MapView>(null);
@@ -32,7 +33,8 @@ export default function RideMap({ height = 200, pickup, drop, driver, user, rout
   }, [pickup?.lat, drop?.lat, driver?.lat, driver?.lng, user?.lat]);
   return (
     <View testID={testID} style={{ height, borderRadius: rounded ? radius.md : 0, overflow: "hidden", backgroundColor: colors.surfaceTertiary }}>
-      <MapView ref={ref} style={{ flex: 1 }} initialRegion={{ ...(pts[0] ? ll(pts[0]) : BANKURA), latitudeDelta: 0.03, longitudeDelta: 0.03 }} showsUserLocation={!!user}
+      <MapView ref={ref} style={{ flex: 1 }} provider={googleProvider ? PROVIDER_GOOGLE : undefined}
+        initialRegion={{ ...(pts[0] ? ll(pts[0]) : BANKURA), latitudeDelta: 0.03, longitudeDelta: 0.03 }} showsUserLocation={!!user}
         onPress={onPickPoint ? (e) => onPickPoint({ lat: e.nativeEvent.coordinate.latitude, lng: e.nativeEvent.coordinate.longitude }) : undefined}>
         {pickup ? <Marker coordinate={ll(pickup)} pinColor={colors.accentMint} title="Pickup" /> : null}
         {drop ? <Marker coordinate={ll(drop)} pinColor={colors.brandSecondary} title="Destination" /> : null}
