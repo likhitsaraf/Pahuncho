@@ -85,7 +85,6 @@ async def list_vehicle_categories(db: AsyncSession = Depends(get_db)):
             SELECT id::text AS id, code, name, capacity, enabled,
                    private_enabled, shared_enabled
             FROM vehicle_categories
-            WHERE enabled = TRUE
             ORDER BY CASE WHEN code = 'toto' THEN 0 ELSE 1 END, name
             """
         )
