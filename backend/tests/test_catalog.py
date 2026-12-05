@@ -89,7 +89,11 @@ def test_service_area_check_uses_geojson_polygon_without_city():
 
 
 def test_service_area_check_rejects_invalid_coordinates():
-    response = client.post("/v1/service-area/check", json={"lat": 100, "lng": 87})
+    override_db([])
+    try:
+        response = client.post("/v1/service-area/check", json={"lat": 100, "lng": 87})
+    finally:
+        main.app.dependency_overrides.pop(get_db, None)
     assert response.status_code == 422
 
 
