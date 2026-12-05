@@ -52,8 +52,8 @@ New backend foundation: **Python + FastAPI + Neon PostgreSQL**, intended for dep
 - [x] Async SQLAlchemy database connection configuration.
 - [x] Initial PostgreSQL schema as a version-controlled SQL migration file (not applied to Neon).
 - [x] Basic health endpoint tests and GitHub Actions workflow.
-- [ ] Authentication, OTP delivery, refresh sessions, and profile APIs.
-- [ ] Vehicle catalog, service-area checks, fare estimates, and ride booking.
+- [x] Authentication API foundation, refresh sessions, and profile APIs (production SMS delivery remains deferred).
+- [x] Vehicle catalog and service-area checks. Fare estimates and ride booking remain pending.
 - [ ] Driver registration, document uploads, KYC review, availability, and ride lifecycle.
 - [ ] Subscription checkout/verification and online ride payment webhooks.
 - [ ] Real-time ride and driver-location WebSocket channels.
@@ -70,4 +70,4 @@ The frontend contract currently defines the route shapes in `docs/API_CONTRACTS.
 
 ## External integrations not configured
 
-Payment gateway, SMS OTP provider, maps provider, and production secrets are not configured yet. Do not simulate successful money collection or OTP delivery in production.
+Google Maps proxy endpoints and native map configuration are implemented, but no Google Cloud keys have been configured. Set `GOOGLE_MAPS_SERVER_API_KEY` only in the backend secret store (Render), and set `GOOGLE_MAPS_ANDROID_API_KEY`, `GOOGLE_MAPS_IOS_API_KEY`, and the matching `EXPO_PUBLIC_GOOGLE_MAPS_IOS_API_KEY` build values for mobile builds. Payment gateway, SMS OTP provider, and production secrets remain unconfigured. Do not simulate successful money collection or OTP delivery in production.
