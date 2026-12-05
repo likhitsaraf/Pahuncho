@@ -119,10 +119,15 @@ async def search_places(
 
 @router.get("/places/nearby")
 async def nearby_places(
-    lat: float = Query(ge=-90, le=90),
-    lng: float = Query(ge=-180, le=180),
+    lat: float | None = Query(default=None, ge=-90, le=90),
+    lng: float | None = Query(default=None, ge=-180, le=180),
     radius_m: int = Query(default=5000, ge=500, le=50000),
 ):
+    # The home screen can load before location permission is granted.
+    if lat is None and lng is None:
+        return []
+    if lat is None or lng is None:
+        raise HTTPException(status_code=422, detail="Both lat and lng are required.")
     payload = {
         "includedTypes": NEARBY_TYPES,
         "maxResultCount": 12,
