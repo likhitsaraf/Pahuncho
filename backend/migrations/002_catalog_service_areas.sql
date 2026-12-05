@@ -28,9 +28,4 @@ VALUES
     ('car', 'Car', 4, FALSE, FALSE, FALSE),
     ('bike', 'Bike', 1, FALSE, FALSE, FALSE),
     ('bus', 'Bus', 30, FALSE, FALSE, FALSE)
-ON CONFLICT (code) DO UPDATE
-SET name = EXCLUDED.name,
-    capacity = EXCLUDED.capacity,
-    enabled = EXCLUDED.enabled,
-    private_enabled = EXCLUDED.private_enabled,
-    shared_enabled = EXCLUDED.shared_enabled;
+ON CONFLICT (code) DO NOTHING;
