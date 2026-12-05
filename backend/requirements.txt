@@ -4,6 +4,7 @@ SQLAlchemy[asyncio]==2.0.40
 asyncpg==0.30.0
 alembic==1.15.2
 pydantic-settings==2.8.1
+email-validator==2.2.0
 python-multipart==0.0.20
 PyJWT[crypto]==2.10.1
 pwdlib[argon2]==0.2.1

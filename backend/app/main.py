@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .database import engine
+from .routers.auth import profile_router, router as auth_router
 from .routers.catalog import router as catalog_router
 
 
@@ -18,7 +19,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.2.0",
     description="Passenger, driver, ride, and subscription API for Pahuncho.",
     lifespan=lifespan,
 )
@@ -56,4 +57,6 @@ async def api_health() -> dict[str, str]:
     return {"app": "Pahuncho", "api": "v1", "status": "ok"}
 
 
+app.include_router(auth_router, prefix=settings.api_v1_prefix)
+app.include_router(profile_router, prefix=settings.api_v1_prefix)
 app.include_router(catalog_router, prefix=settings.api_v1_prefix)
