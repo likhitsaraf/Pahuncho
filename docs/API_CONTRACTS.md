@@ -1,6 +1,6 @@
 # Pahuncho — Frontend ↔ Backend Integration Contracts
 
-These are **frontend integration contracts only**. The backend (Python + FastAPI, PostgreSQL on Neon, hosted on Railway) is built separately. Paths and fields must be checked against the backend's OpenAPI spec. Any change only needs to be made in `frontend/src/services/live.ts` and `frontend/src/types.ts`.
+These are **frontend integration contracts only**. The backend (Python + FastAPI, PostgreSQL on Neon, hosted on Render) is built separately. Paths and fields must be checked against the backend's OpenAPI spec. Any change only needs to be made in `frontend/src/services/live.ts` and `frontend/src/types.ts`.
 
 ## Configuration (`frontend/.env`, public `EXPO_PUBLIC_*` values only, never secrets)
 | Variable | Purpose |
@@ -30,9 +30,9 @@ These are **frontend integration contracts only**. The backend (Python + FastAPI
 | Method & path | Request | Response |
 |---|---|---|
 | GET `/v1/vehicle-categories` | – | `VehicleCategory[]` `{id, code:"toto"\|"shared_auto"\|"car"\|"bike"\|"bus", name, capacity, enabled, modes:[{mode:"private"\|"shared", enabled}]}`. Disabled categories and modes are shown as "Coming soon" and can't be booked. |
-| GET `/v1/places/nearby?lat&lng` | – | `Place[] {id, name, address?, lat, lng, kind?}` |
+| GET `/v1/service-areas` | – | Enabled service-area list `{id, name, state, country, enabled}`. Initial configured areas: Bankura, Durgapur, Purulia, Jalpaiguri, Jhatipadi, Kharagpur, Bishnupur, Bardhaman, Midnapore, Raniganj. |\n| GET `/v1/places/nearby?lat&lng` | – | `Place[] {id, name, address?, lat, lng, kind?}` |
 | GET `/v1/places/search?q&lat&lng` | – | `Place[]` (backend proxies Places Autocomplete) |
-| POST `/v1/service-area/check` | `{lat, lng}` | `{serviceable, city?, message?}` (Kolkata excluded) |
+| POST `/v1/service-area/check` | `{lat, lng, city?}` | `{serviceable, city?, message}`. When `city` is supplied it is matched against enabled service areas. Coordinate-only checks require GeoJSON boundaries to be configured for the relevant area; no boundary is fabricated by the seed migration. |
 | GET `/v1/rentals/services` | – | `RentalService[] {id, type:"car"\|"truck"\|"bike", title, description, enabled}` |
 | POST `/v1/rentals/inquiries` | `{service_id, pickup, start_at, duration, notes?}` | `{inquiry_id, message}` |
 | GET `/v1/support` | – | `{phone?, whatsapp?, email?, faqs:[{q,a}]}` |
