@@ -102,6 +102,8 @@ async def search_places(
         "languageCode": "en",
         "maxResultCount": 8,
     }
+    if (lat is None) != (lng is None):
+        raise HTTPException(status_code=422, detail="Both lat and lng are required.")
     if lat is not None and lng is not None:
         payload["locationBias"] = {
             "circle": {
