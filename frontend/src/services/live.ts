@@ -31,7 +31,7 @@ export const liveApi = {
     vehicleCategories: () => request<T.VehicleCategory[]>("/v1/vehicle-categories"),
     nearbyPlaces: (loc?: T.LatLng) => request<T.Place[]>("/v1/places/nearby", { query: loc }),
     searchPlaces: (q: string, loc?: T.LatLng) => request<T.Place[]>("/v1/places/search", { query: { q, ...loc } }),
-    checkServiceArea: (p: T.LatLng) => request<T.ServiceAreaResult>("/v1/service-area/check", { method: "POST", body: p }),
+    checkServiceArea: (p: T.LatLng & { city?: string }) => request<T.ServiceAreaResult>("/v1/service-area/check", { method: "POST", body: p }),
     rentalServices: () => request<T.RentalService[]>("/v1/rentals/services"),
     rentalInquiry: (p: { service_id: string; pickup: string; start_at: string; duration: string; notes?: string }) =>
       request<{ inquiry_id: string; message: string }>("/v1/rentals/inquiries", { method: "POST", body: p }),
