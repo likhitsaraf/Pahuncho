@@ -8,6 +8,7 @@ from .config import settings
 from .database import engine
 from .routers.auth import profile_router, router as auth_router
 from .routers.catalog import router as catalog_router
+from .routers.maps import router as maps_router
 
 
 @asynccontextmanager
@@ -19,8 +20,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
-    description="Passenger, driver, ride, and subscription API for Pahuncho.",
+    version="0.3.0",
+    description="Passenger, driver, ride, subscription, and maps API for Pahuncho.",
     lifespan=lifespan,
 )
 
@@ -60,3 +61,4 @@ async def api_health() -> dict[str, str]:
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
 app.include_router(profile_router, prefix=settings.api_v1_prefix)
 app.include_router(catalog_router, prefix=settings.api_v1_prefix)
+app.include_router(maps_router, prefix=settings.api_v1_prefix)
