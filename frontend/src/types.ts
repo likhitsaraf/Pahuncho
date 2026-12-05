@@ -15,6 +15,12 @@ export type User = {
 
 export type LatLng = { lat: number; lng: number };
 
+export type RouteResult = {
+  distance_meters: number;
+  duration_seconds: number;
+  encoded_polyline: string;
+};
+
 export type Place = LatLng & {
   id: string;
   name: string;

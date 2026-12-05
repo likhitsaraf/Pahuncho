@@ -9,7 +9,16 @@ These are **frontend integration contracts only**. The backend (Python + FastAPI
 | `EXPO_PUBLIC_PAHUNCHO_WS_URL` | WebSocket base, e.g. `wss://api.pahuncho.com/ws` |
 | `EXPO_PUBLIC_DEMO_MODE` | `true` = clearly labelled sample data from `src/mocks/demo.ts`; set `false` for the real backend |
 | `EXPO_PUBLIC_VOICE_ENABLED` | Shows the voice-booking mic once `/v1/voice/transcribe` exists |
-| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Public, platform-restricted Maps/Places key (optional until provided) |
+| `GOOGLE_MAPS_ANDROID_API_KEY` | Android Maps SDK key injected at native build time; restrict by package name and SHA-1 |
+| `GOOGLE_MAPS_IOS_API_KEY` | iOS Maps SDK key injected at native build time; restrict by bundle ID |
+| `EXPO_PUBLIC_GOOGLE_MAPS_IOS_API_KEY` | Same restricted iOS key exposed to the app only to select the Google provider; never use for server requests |
+| `GOOGLE_MAPS_SERVER_API_KEY` | Secret backend key for Places API (New) and Routes API; configure in Render, never in the mobile app |
+
+## Google Maps integration
+- Native map tiles use Google Maps on Android and on iOS when the iOS Maps SDK key is configured; otherwise iOS retains Apple Maps fallback. A new native build is required after adding/changing keys.
+- `GET /v1/places/search` uses Places API (New) Text Search with optional location bias. `GET /v1/places/nearby` uses Places API (New) Nearby Search and returns an empty list when location permission has not been granted.
+- `POST /v1/routes/compute` returns road distance, duration, and encoded polyline for map display. Fare calculation must independently obtain/verify route data server-side and must not trust client-supplied distance.
+- Places and Routes requests are proxied by FastAPI using `GOOGLE_MAPS_SERVER_API_KEY`; the key is not sent to the app.
 
 ## Auth
 - All authenticated calls send `Authorization: Bearer <access_token>`.
@@ -32,7 +41,8 @@ These are **frontend integration contracts only**. The backend (Python + FastAPI
 | GET `/v1/vehicle-categories` | – | `VehicleCategory[]` `{id, code:"toto"\|"shared_auto"\|"car"\|"bike"\|"bus", name, capacity, enabled, modes:[{mode:"private"\|"shared", enabled}]}`. Disabled categories and modes are shown as "Coming soon" and can't be booked. |
 | GET `/v1/service-areas` | – | Enabled service-area list `{id, name, state, country, enabled}`. Initial configured areas: Bankura, Durgapur, Purulia, Jalpaiguri, Jhatipadi, Kharagpur, Bishnupur, Bardhaman, Midnapore, Raniganj. |
 | GET `/v1/places/nearby?lat&lng` | – | `Place[] {id, name, address?, lat, lng, kind?}` |
-| GET `/v1/places/search?q&lat&lng` | – | `Place[]` (backend proxies Places Autocomplete) |
+| GET `/v1/places/search?q&lat&lng` | – | `Place[]` (backend proxies Places API (New) Text Search; returns Google place ID, display name, formatted address, coordinates and normalized kind) |
+| POST `/v1/routes/compute` | `{origin:{lat,lng}, destination:{lat,lng}}` | `{distance_meters, duration_seconds, encoded_polyline}` from Routes API; server key is never returned to the client.
 | POST `/v1/service-area/check` | `{lat, lng, city?}` | `{serviceable, city?, message}`. When `city` is supplied it is matched against enabled service areas. Coordinate-only checks require GeoJSON boundaries to be configured for the relevant area; no boundary is fabricated by the seed migration. |
 | GET `/v1/rentals/services` | – | `RentalService[] {id, type:"car"\|"truck"\|"bike", title, description, enabled}` |
 | POST `/v1/rentals/inquiries` | `{service_id, pickup, start_at, duration, notes?}` | `{inquiry_id, message}` |

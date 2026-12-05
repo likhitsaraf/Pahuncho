@@ -27,6 +27,10 @@ export const liveApi = {
       await tokens.clear();
     },
   },
+  maps: {
+    computeRoute: (origin: T.LatLng, destination: T.LatLng) =>
+      request<T.RouteResult>("/v1/routes/compute", { method: "POST", body: { origin, destination } }),
+  },
   catalog: {
     vehicleCategories: () => request<T.VehicleCategory[]>("/v1/vehicle-categories"),
     nearbyPlaces: (loc?: T.LatLng) => request<T.Place[]>("/v1/places/nearby", { query: loc }),

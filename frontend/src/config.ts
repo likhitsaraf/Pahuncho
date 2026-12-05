@@ -1,12 +1,11 @@
-// Central runtime configuration. All values come from EXPO_PUBLIC_* env vars (public, non-secret).
+// Central runtime configuration. EXPO_PUBLIC_* values are bundled into the client and must never contain server secrets.
 export const config = {
   apiUrl: process.env.EXPO_PUBLIC_PAHUNCHO_API_URL ?? "",
   wsUrl: process.env.EXPO_PUBLIC_PAHUNCHO_WS_URL ?? "",
-  // DEMO mode: screens use clearly-labelled sample data from src/mocks. Set to "false" to use the real backend.
   demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === "true",
-  // Voice booking stays hidden until the Pahuncho backend exposes /v1/voice/transcribe.
   voiceEnabled: process.env.EXPO_PUBLIC_VOICE_ENABLED === "true",
-  googleMapsKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
+  // Indicates that a Google Maps iOS SDK key was supplied at build time.
+  googleMapsIosEnabled: Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_IOS_API_KEY),
 };
 
 export const BRAND = {
