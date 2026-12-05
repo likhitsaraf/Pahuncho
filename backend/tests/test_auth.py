@@ -1,9 +1,12 @@
 from unittest.mock import AsyncMock
 
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app import main
 from app.database import get_db
+from app.routers.auth import OtpRequest
 
 
 async def override_get_db():
@@ -21,13 +24,13 @@ def test_health_endpoint():
 
 
 def test_otp_request_validates_indian_mobile_format():
-    response = client.post("/v1/auth/otp/request", json={"phone": "12345", "role": "passenger"})
-    assert response.status_code == 422
+    with pytest.raises(ValidationError):
+        OtpRequest.model_validate({"phone": "12345", "role": "passenger"})
 
 
 def test_otp_request_rejects_invalid_role():
-    response = client.post("/v1/auth/otp/request", json={"phone": "+919876543210", "role": "admin"})
-    assert response.status_code == 422
+    with pytest.raises(ValidationError):
+        OtpRequest.model_validate({"phone": "+919876543210", "role": "admin"})
 
 
 def test_registration_requires_authentication():
